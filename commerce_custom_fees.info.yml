@@ -2,7 +2,7 @@ name: Commerce Custom Fees
 type: module
 description: 'A simple implementation of custom fees for Drupal Commerce.'
 version: 8.x-1.x
-core: 8.x
+core_version_requirement: ^8 || ^9
 package: Commerce
 dependencies:
   - commerce
