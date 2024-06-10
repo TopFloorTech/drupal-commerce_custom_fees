@@ -7,18 +7,21 @@ use Drupal\commerce_order\Entity\OrderInterface;
 use Drupal\commerce_order\OrderProcessorInterface;
 use Drupal\commerce_price\Price;
 use Drupal\commerce_product\Entity\ProductVariationInterface;
+use Drupal\Core\StringTranslation\StringTranslationTrait;
 
 /**
  * Applies custom fees to orders during the order refresh process.
  */
 class CustomFeesOrderProcessor implements OrderProcessorInterface {
 
+  use StringTranslationTrait;
+
   /**
    * {@inheritdoc}
    */
   public function process(OrderInterface $order) {
     if ($this->hasHazardousItems($order)) {
-      $this->addFee($order, t('Hazardous'), new Price('30.00', 'USD'));
+      $this->addFee($order, $this->t('Hazardous'), new Price('30.00', 'USD'));
     }
   }
 
@@ -50,4 +53,5 @@ class CustomFeesOrderProcessor implements OrderProcessorInterface {
 
     return $hazardous;
   }
+
 }
