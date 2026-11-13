@@ -8,6 +8,7 @@ use Drupal\commerce_order\OrderProcessorInterface;
 use Drupal\commerce_price\Price;
 use Drupal\commerce_product\Entity\ProductVariationInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * Applies custom fees to orders during the order refresh process.
@@ -19,13 +20,22 @@ class CustomFeesOrderProcessor implements OrderProcessorInterface {
   /**
    * {@inheritdoc}
    */
-  public function process(OrderInterface $order) {
+  public function process(OrderInterface $order): void {
     if ($this->hasHazardousItems($order)) {
       $this->addFee($order, $this->t('Hazardous'), new Price('30.00', 'USD'));
     }
   }
 
-  protected function addFee(OrderInterface $order, $label, Price $price) {
+  /**
+   * Adds the fee as an adjustment.
+   *
+   * @param \Drupal\commerce_order\Entity\OrderInterface $order
+   * @param \Drupal\Core\StringTranslation\TranslatableMarkup $label
+   * @param \Drupal\commerce_price\Price $price
+   *
+   * @return void
+   */
+  protected function addFee(OrderInterface $order, TranslatableMarkup $label, Price $price): void {
     $order->addAdjustment(new Adjustment([
       'type' => 'custom_fee',
       'label' => $label,
@@ -34,7 +44,14 @@ class CustomFeesOrderProcessor implements OrderProcessorInterface {
     ]));
   }
 
-  protected function hasHazardousItems(OrderInterface $order) {
+  /**
+   * Determines if an order has hazardous items.
+   *
+   * @param \Drupal\commerce_order\Entity\OrderInterface $order
+   *
+   * @return bool
+   */
+  protected function hasHazardousItems(OrderInterface $order): bool {
     $hazardous = FALSE;
     $field = 'field_hazardous';
 
